@@ -1,0 +1,99 @@
+<div class="todo-container">
+  <div class="header">
+    <h1>Todo Application</h1>
+    <p class="subtitle">Manage your tasks efficiently</p>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button (click)="errorMessage = ''" class="close-btn">&times;</button>
+  </div>
+
+  <!-- Add Todo Form -->
+  <div class="add-todo-form">
+    <div class="form-group">
+      <input 
+        type="text" 
+        [(ngModel)]="newTodo.title" 
+        placeholder="What needs to be done?"
+        class="todo-input"
+        (keyup.enter)="addTodo()"
+      >
+      <button (click)="addTodo()" class="add-btn" [disabled]="!newTodo.title.trim()">
+        Add
+      </button>
+    </div>
+    <textarea 
+      [(ngModel)]="newTodo.description" 
+      placeholder="Add a description (optional)"
+      class="todo-textarea"
+      rows="2"
+    ></textarea>
+  </div>
+
+  <!-- Todo List -->
+  <div class="todo-list" *ngIf="!isLoading; else loading">
+    <div *ngIf="todos.length === 0" class="empty-state">
+      <p>No todos yet. Add one above!</p>
+    </div>
+
+    <div 
+      *ngFor="let todo of todos" 
+      class="todo-item"
+      [class.completed]="todo.completed"
+    >
+      <!-- View Mode -->
+      <div *ngIf="editingTodo?.id !== todo.id" class="todo-view">
+        <div class="todo-content">
+          <input 
+            type="checkbox" 
+            [checked]="todo.completed"
+            (change)="toggleComplete(todo)"
+            class="todo-checkbox"
+          >
+          <div class="todo-text">
+            <h3 [class.completed-text]="todo.completed">{{ todo.title }}</h3>
+            <p *ngIf="todo.description" class="todo-description">{{ todo.description }}</p>
+            <small class="todo-date">Created: {{ todo.created_at | date:'medium' }}</small>
+          </div>
+        </div>
+        <div class="todo-actions">
+          <button (click)="startEdit(todo)" class="action-btn edit-btn" title="Edit">
+            ✏️
+          </button>
+          <button (click)="deleteTodo(todo.id!)" class="action-btn delete-btn" title="Delete">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <div *ngIf="editingTodo?.id === todo.id" class="todo-edit">
+        <div class="edit-form">
+          <input 
+            type="text" 
+            [(ngModel)]="editingTodo.title" 
+            class="edit-input"
+            placeholder="Todo title"
+          >
+          <textarea 
+            [(ngModel)]="editingTodo.description" 
+            class="edit-textarea"
+            placeholder="Description"
+            rows="2"
+          ></textarea>
+          <div class="edit-actions">
+            <button (click)="saveEdit()" class="save-btn">Save</button>
+            <button (click)="cancelEdit()" class="cancel-btn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #loading>
+    <div class="loading">
+      <p>Loading todos...</p>
+    </div>
+  </ng-template>
+</div>
